@@ -1,0 +1,25 @@
+MID-YEAR: {'P': ('1.1', '2.4', '2.5'), 'Q': ('1.1', '0.4', '2.5')} enterprise E=2.2 R=2.8 U=5 coverage=50% attainment=22%
+NAIVE and controls one at a time: 10.7 -> 8.3 -> 6.8 -> 5
+YEAR-END TRACE (Table III):
+  0 | Mid-year state | E=2.2 R=2.8 cov=50%
+  1 | Price rise: cost forecast 0.2 -> 0.3 (Rescope) | E=2.2 R=2.7 cov=49%
+  2 | Planned contractor saving 0.3, keys 0.6/0.4 (Add, Shared) | E=2.2 R=3 cov=52%
+  3 | Second-half benefits; invoice role 0.4 vs. 0.5 (Confirm) | E=5.1 R=0 cov=51%
+  4 | Running cost 0.3; metered keys 1/3, 2/3 (Confirm) | E=4.8 R=0.3 cov=51%
+  5 | Spending falls by 0.3 (Confirm, Class change) | E=5.1 R=0 cov=51%
+  year-end by department: {'P': ('3.68', '2.32'), 'Q': ('1.42', '2.58')}
+  error-scenario close-out: E=5.9 (59%); difference 0.8
+DETERMINISTIC CASE 1 (target counting cash and non-cash): step-2 coverage 5.9 with linked keys vs 6.2 without; double count avoided 0.3; second-half hours value after class change 0.5
+DETERMINISTIC CASE 2 (line on another basis): {'P': 'not computed', 'Q': '2.5'}
+DETERMINISTIC CASE 3 (target revision P 6->5, Q 4->5): E and R unchanged: True | U before {'P': '2.5', 'Q': '2.5'} after {'P': '1.5', 'Q': '3.5'} | enterprise T 10 | rejected: ['departmental targets must sum to the enterprise target', 'departmental targets must be positive']
+FIRST VERSION 'transfer_closed': failing runs 371/2000
+FIRST VERSION 'add_closed': failing runs 534/2000
+SYNTHETIC VERIFICATION: 2000 runs x 40 proposed events = 80000; applied 39570, rejected 22614, skipped 17816; no check failed
+SEEDED FAULTS (acted = state differs from the clean run with the same seed):
+  Transfer also leaves the line with the sender: acted in 1811, caught in 1811, passed 0; by ['C2 keys <= 1', 'C8 transfer keeps key sums and enterprise R']
+  Cancellation keeps its forecast: acted in 987, caught in 987, passed 0; by ['C7 reported E and R equal a recomputation from the record']
+  Shared outcome accepts keys above 1: acted in 1983, caught in 1983, passed 0; by ['C2 keys <= 1']
+  Non-cash line counted toward a cash target: acted in 1904, caught in 1904, passed 0; by ['C7 reported E and R equal a recomputation from the record']
+  One role's cost line left out: acted in 1587, caught in 1587, passed 0; by ['C5 cost keys sum to 1']
+  Second confirmation adds its value again: acted in 1156, caught in 1156, passed 0; by ['C6 confirm once']
+  One outcome entered under two different keys: NOT caught (matching is an input)

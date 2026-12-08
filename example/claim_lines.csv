@@ -1,0 +1,13 @@
+line_id,initiative,department,role,outcome,affected_population,sub_period,baseline_value,baseline_period,monetary_basis,effect_class,allocation_key,outcome_forecast,outcome_confirmed,confirmation_date,confirming_role,evidence_locator,status,target_link,linked_noncash_outcome,forecast_driver,system_version,review_date,notes
+L1a,I1,P,,repair spend,line 2,H1,,prior year,MU,AV,1,1.2,1.2,Y-07-15,maintenance controller,doc://I1/H1,in progress,T-P,,,,,
+L1b,I1,P,,repair spend,line 2,H2,,prior year,MU,AV,1,1.5,,,,,in progress,T-P,,,,,
+L2a,I2,Q,r2 invoice check,supplier overpayments recovered,supplier invoices,H1,,prior year,MU,CR,1,0.4,0.4,Y-07-15,finance controller,doc://I2/r2/H1,in progress,T-Q,,,model v1,Y-07-31,
+L2b,I2,Q,r2 invoice check,supplier overpayments recovered,supplier invoices,H2,,prior year,MU,CR,1,0.5,,,,,in progress,T-Q,,second supplier group from H2,model v1,Y-07-31,forecast above last confirmed value: driver stated
+L3a,I2,P,r1 work orders,planner hours,planning team,H1,,prior year,MU,NC,0.6,0.5,0.5,Y-07-15,planning lead,doc://I2/hours/H1,in progress,T-P,,,model v1,Y-07-31,shared outcome
+L3b,I2,P,r1 work orders,planner hours,planning team,H2,,prior year,MU,NC,0.6,0.5,,,,,in progress,T-P,,,model v1,Y-07-31,shared outcome
+L4a,I2,Q,r2 invoice check,planner hours,planning team,H1,,prior year,MU,NC,0.4,0.5,0.5,Y-07-15,planning lead,doc://I2/hours/H1,in progress,T-Q,,,model v1,Y-07-31,shared outcome
+L4b,I2,Q,r2 invoice check,planner hours,planning team,H2,,prior year,MU,NC,0.4,0.5,,,,,in progress,T-Q,,,model v1,Y-07-31,shared outcome
+L5a,I3,Q,,compressed-air energy cost,compressor station,H1,,prior year,MU,AV,1,0.8,0.8,Y-07-15,energy controller,doc://I3/H1,transferred,T-Q,,,,,confirmed H1 stays with the sender
+L5b,I3,P,,compressed-air energy cost,compressor station,H2,,prior year,MU,AV,1,1.0,,,,,in progress,T-P,,,,,open H2 moved to the receiver at mid-year
+L6a,I4,Q,,spare-parts write-offs,warehouse,H1,,prior year,MU,AV,1,0,0,Y-07-15,warehouse controller,doc://I4/H1,cancelled,T-Q,,,,,
+L6b,I4,Q,,spare-parts write-offs,warehouse,H2,,prior year,MU,AV,1,1.5,,,,,cancelled,T-Q,,,,,cancelled at mid-year: forecast leaves R

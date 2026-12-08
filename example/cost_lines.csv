@@ -1,0 +1,5 @@
+cost_line_id,agent,role,department,sub_period,cost_forecast,cost_confirmed,cost_key,metering_source,tariff_date,evidence_locator,notes
+C1a,I2,r1 work orders,P,H1,0.2,0.2,0.5,usage log by role,Y-01-01,doc://I2/cost/H1,
+C2a,I2,r2 invoice check,Q,H1,0.2,0.2,0.5,usage log by role,Y-01-01,doc://I2/cost/H1,
+C1b,I2,r1 work orders,P,H2,0.2,,0.5,usage log by role,Y-01-01,,
+C2b,I2,r2 invoice check,Q,H2,0.2,,0.5,usage log by role,Y-01-01,,
