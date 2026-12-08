@@ -17,7 +17,7 @@ It does so while initiatives are added, cancelled, transferred between departmen
 | `results/reconcile_engine_output.txt` | Output of the run reported in the paper (fixed seeds). |
 | `template/` | Blank register: `targets.csv`, `claim_lines.csv` and `cost_lines.csv`, plus the same as one Excel workbook with a "How to use" sheet. |
 | `example/` | The paper's hypothetical case at mid-year, filled into the template. |
-| `check_register.py` | Reads a register in the template format. For each department it reports E, R, the uncovered target U, coverage and confirmed attainment. It flags breaches of the invariants and of the cost keys. |
+| `check_register.py` | A starter checker for registers kept in the template. It reports E, R, the uncovered target U, coverage and confirmed attainment per department. It flags: keys above 1; claims on one outcome with different values; cost keys not summing to 1; lines on another monetary basis (U and enterprise totals are then not reported); invalid links to non-cash outcomes; and confirmed linked reductions that need a manual overlap check. |
 
 ## Quick start
 
@@ -46,7 +46,7 @@ Python 3.8 or later. No third-party packages.
      - `AV`: avoided spend;
      - `NC`: non-cash monetisable, for example released hours valued at a rate;
      - `QL`: qualitative.
-   - A planned cash reduction that comes from released hours is a `CR` line. Put the hours outcome in `linked_noncash_outcome`.
+   - A planned cash reduction that comes from released hours is a `CR` line. Put the hours outcome in `linked_noncash_outcome`; the checker validates the link. When the reduction is confirmed, lower the confirmed non-cash value by the same amount (the checker reminds you).
 3. **Cost lines** (`cost_lines.csv`). Enter one row per AI agent role and sub-period, with the cost forecast or the confirmed cost.
    - The cost keys of one agent in one sub-period must sum to exactly 1, for example by metered consumption.
 4. Run `python check_register.py <folder>`.
@@ -56,6 +56,8 @@ Python 3.8 or later. No third-party packages.
 The script checks that the rules keep the record internally consistent on random event sequences. It also checks that six kinds of seeded fault are caught in every run in which they are active.
 
 It cannot detect one outcome entered under two different names: matching outcomes is an input to the method. The results say nothing about how often such errors occur in practice.
+
+**Not checked by `check_register.py` (validate by hand):** each line's period against its target's period, target links, the history of target revisions, and whether two outcome names describe the same effect.
 
 ## License
 

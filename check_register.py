@@ -3,12 +3,18 @@
 
 For each department it reports the confirmed effect E, the remaining forecast R (both net of running cost),
 the uncovered target U = T - (E + R), coverage (E + R)/T and confirmed attainment E/T, and it flags:
-  - Invariant 1: a line on another monetary basis or period than its target (U is then not computed);
+  - Invariant 1: a claim or cost line on another monetary basis than its target (U is then not computed, and the
+    enterprise totals are not reported);
   - Invariant 2: allocation keys on one outcome and sub-period summing above 1, or claim lines on one
     outcome and sub-period that report different outcome values;
   - cost keys of one agent and sub-period that do not sum to exactly 1;
   - lines without a confirmation that still carry a confirmed value, and confirmations without an evidence locator.
-A planned cash reduction linked to a non-cash outcome counts once when the target also counts the non-cash class.
+Links from a planned cash reduction to a non-cash outcome are validated. When a target also counts the non-cash class,
+an open linked cash forecast counts once; a confirmed linked reduction is flagged for a manual check that the
+non-cash value excludes the superseded amount.
+
+Not checked (manual validation needed): the period of each line against its target's period, target links,
+the history of target revisions, and whether two different outcome names describe the same effect.
 
 Usage: python check_register.py <folder with targets.csv, claim_lines.csv, cost_lines.csv>
 Example: python check_register.py example
@@ -71,6 +77,14 @@ def check(folder):
             flags.append(f"Invariant 1: line {r['line_id']} is on basis {r['monetary_basis']}, target {d} on {t['monetary_basis']}")
         if r["effect_class"] not in eligible[d]:
             continue
+        linked = r.get("linked_noncash_outcome", "").strip()
+        if linked:
+            nc_rows = [x for x in lines if x["outcome"] == linked and x["sub_period"] == r["sub_period"]]
+            if not nc_rows or any(x["effect_class"] != "NC" for x in nc_rows):
+                flags.append(f"line {r['line_id']}: linked_noncash_outcome '{linked}' has no NC line in {r['sub_period']}")
+            elif num(r["outcome_confirmed"]) is not None and "NC" in eligible[d]:
+                flags.append(f"line {r['line_id']}: confirmed reduction linked to '{linked}' in {r['sub_period']}: check that "
+                             f"the confirmed non-cash value excludes the superseded amount")
         a = num(r["allocation_key"]) or Fraction(0)
         conf = num(r["outcome_confirmed"])
         if conf is not None:
@@ -78,7 +92,6 @@ def check(folder):
                 flags.append(f"line {r['line_id']}: confirmed value without an evidence locator")
             E[d] += a * conf
         elif r["status"].strip() in OPEN:
-            linked = r.get("linked_noncash_outcome", "").strip()
             if linked and "NC" in eligible[d]:
                 continue   # part of the linked non-cash claim's value: count it once
             R[d] += a * (num(r["outcome_forecast"]) or 0)
@@ -86,6 +99,9 @@ def check(folder):
     by_agent_sp = defaultdict(Fraction)
     for c in costs:
         d = c["department"]
+        if d in targets and c.get("monetary_basis", "").strip() and c["monetary_basis"] != targets[d]["monetary_basis"]:
+            U_blocked.add(d)
+            flags.append(f"Invariant 1: cost line {c['cost_line_id']} is on basis {c['monetary_basis']}, target {d} on {targets[d]['monetary_basis']}")
         w = num(c["cost_key"]) or Fraction(0)
         by_agent_sp[(c["agent"], c["sub_period"])] += w
         if num(c["cost_confirmed"]) is not None:
@@ -100,12 +116,15 @@ def check(folder):
     tot = {"T": Fraction(0), "E": Fraction(0), "R": Fraction(0)}
     for d in targets:
         u = None if d in U_blocked else T[d] - (E[d] + R[d])
-        cov = (E[d] + R[d]) / T[d] if T[d] else None
-        att = E[d] / T[d] if T[d] else None
-        print(f"{d:6} {float(T[d]):8.2f} {float(E[d]):8.2f} {float(R[d]):8.2f} "
-              f"{'n/c' if u is None else f'{float(u):8.2f}':>8} {float(cov):9.0%} {float(att):8.0%}")
+        if u is None or not T[d]:
+            print(f"{d:6} {float(T[d]):8.2f} {float(E[d]):8.2f} {float(R[d]):8.2f} {'n/c':>8} {'n/c':>9} {'n/c':>8}")
+        else:
+            print(f"{d:6} {float(T[d]):8.2f} {float(E[d]):8.2f} {float(R[d]):8.2f} {float(u):8.2f} "
+                  f"{float((E[d] + R[d]) / T[d]):9.0%} {float(E[d] / T[d]):8.0%}")
         tot["T"] += T[d]; tot["E"] += E[d]; tot["R"] += R[d]
-    if tot["T"]:
+    if U_blocked:
+        print(f"{'total':6} not reported: boundary flag in {', '.join(sorted(U_blocked))}")
+    elif tot["T"]:
         print(f"{'total':6} {float(tot['T']):8.2f} {float(tot['E']):8.2f} {float(tot['R']):8.2f} "
               f"{float(tot['T'] - tot['E'] - tot['R']):8.2f} {float((tot['E'] + tot['R']) / tot['T']):9.0%} "
               f"{float(tot['E'] / tot['T']):8.0%}")
