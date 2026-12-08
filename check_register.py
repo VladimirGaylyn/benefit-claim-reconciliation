@@ -8,7 +8,7 @@ the uncovered target U = T - (E + R), coverage (E + R)/T and confirmed attainmen
   - Invariant 2: allocation keys on one outcome and sub-period summing above 1, or claim lines on one
     outcome and sub-period that report different outcome values;
   - cost keys of one agent and sub-period that do not sum to exactly 1;
-  - lines without a confirmation that still carry a confirmed value, and confirmations without an evidence locator.
+  - confirmations without an evidence locator.
 Links from a planned cash reduction to a non-cash outcome are validated. When a target also counts the non-cash class,
 an open linked cash forecast counts once; a confirmed linked reduction is flagged for a manual check that the
 non-cash value excludes the superseded amount.
@@ -51,7 +51,6 @@ def check(folder):
     by_key = defaultdict(list)
     for r in lines:
         by_key[(r["outcome"], r["affected_population"], r["sub_period"])].append(r)
-    noncash_value = {}
     for k, rows in by_key.items():
         a_sum = sum(num(r["allocation_key"]) or 0 for r in rows)
         if a_sum > 1:
@@ -60,8 +59,6 @@ def check(folder):
             vals = {num(r[field]) for r in rows if num(r[field]) is not None}
             if len(vals) > 1:
                 flags.append(f"Invariant 2: claim lines on {k} report different {field} values {sorted(map(float, vals))}")
-        if rows[0]["effect_class"] == "NC":
-            noncash_value[k] = rows[0]
 
     E = defaultdict(Fraction)
     R = defaultdict(Fraction)
