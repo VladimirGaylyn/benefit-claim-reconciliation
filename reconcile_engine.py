@@ -8,6 +8,9 @@ Part B - the illustrative case: naive register and stepwise controls at mid-year
 Part C - synthetic verification: random event sequences with checks after every applied event, and seeded faults.
          A fault is "active" in a run when the run's record or reported totals differ from the clean run with the
          same seed. The flags transfer_closed and add_closed reproduce the first implementations of Transfer and Add.
+Part D - three deterministic cases.
+Part E - two regression cases for the defects of the first Transfer and Add (expected values set by hand in
+         test_regressions.py).
 Run: python -I -X utf8 reconcile_engine.py   (fixed seeds; about 20 minutes)
 """
 from fractions import Fraction as Fr
@@ -492,6 +495,33 @@ def case_target_revision():
     return E0 == E1 and R0 == R1, U0, U1, r.T_ent, rejected
 
 
+# ======================= Part E: regression cases for the two defects found =======================
+# Each case is the smallest sequence that shows one defect of a first implementation. The expected values are set
+# by hand in test_regressions.py; the first version (legacy flag) must fail the checks, the current rule must pass.
+def regression_transfer(legacy=None):
+    """First Transfer defect. The second half (H2) of a line in Q is confirmed early at 0.9; the line then moves
+    from Q to P at H1. Expected: only the open H1 moves (forecast 1.0 to P); the confirmed H2 stays with Q.
+    The first version moved H2 as well, so P gained a confirmed effect without a confirmation."""
+    r = Register({"P": 6, "Q": 4}, legacy=legacy)
+    r.add("L1", "I1", "Q", "repair spend avoided", cls="AV", F={"H1": 1.0, "H2": 1.0})
+    r.confirm("repair spend avoided", "H2", 0.9)
+    before = snapshot(r)
+    r.transfer("L1", "P", at="H1")
+    return {"E": {d: r.E(d) for d in r.T}, "R": {d: r.R(d) for d in r.T}, "failed": check(r, before, "transfer")}
+
+
+def regression_add(legacy=None):
+    """First Add defect. P claims an outcome with key 0.6, and its first half (H1) is confirmed at 1.0. Q then adds
+    a claim on the same outcome with key 0.4. Expected: Q's line covers the open H2 only (forecast 0.4 x 1.0); the
+    confirmed H1 stays 0.6 for P and 0 for Q. The first version gave Q 0.4 of the confirmed H1."""
+    r = Register({"P": 6, "Q": 4}, legacy=legacy)
+    r.add("L1", "I1", "P", "supplier overpayments recovered", a=0.6, cls="CR", F={"H1": 1.0, "H2": 1.0})
+    r.confirm("supplier overpayments recovered", "H1", 1.0)
+    before = snapshot(r)
+    r.add("L2", "I2", "Q", "supplier overpayments recovered", a=0.4)
+    return {"E": {d: r.E(d) for d in r.T}, "R": {d: r.R(d) for d in r.T}, "failed": check(r, before, "add")}
+
+
 if __name__ == "__main__":
     f = lambda x: f"{float(x):.2f}".rstrip("0").rstrip(".")
     # ---- Part B
@@ -527,6 +557,13 @@ if __name__ == "__main__":
           "| U before", {d: f(v) for d, v in U0.items()}, "after", {d: f(v) for d, v in U1.items()},
           "| enterprise T", f(Tent), "| rejected:", rej)
     assert same and Tent == 10 and len(rej) == 2
+    # ---- Part E
+    fd = lambda d: {k: f(v) for k, v in d.items()}
+    for name, fn in (("Transfer", regression_transfer), ("Add", regression_add)):
+        cur, old = fn(), fn(legacy={"transfer_closed" if name == "Transfer" else "add_closed"})
+        print(f"REGRESSION CASE {name}: current E={fd(cur['E'])} R={fd(cur['R'])} failed={cur['failed']} | "
+              f"first version E={fd(old['E'])} R={fd(old['R'])} failed={old['failed']}")
+        assert not cur["failed"] and old["failed"]
     # ---- Part C, first versions (to document the failures found)
     for leg in ("transfer_closed", "add_closed"):
         fails = sum(1 for seed in range(2000) if random_run(seed, legacy={leg})[1])

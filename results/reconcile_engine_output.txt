@@ -12,6 +12,8 @@ YEAR-END TRACE (Table III):
 DETERMINISTIC CASE 1 (target counting cash and non-cash): step-2 coverage 5.9 with linked keys vs 6.2 without; double count avoided 0.3; second-half hours value after class change 0.5
 DETERMINISTIC CASE 2 (line on another basis): {'P': 'not computed', 'Q': '2.5'}
 DETERMINISTIC CASE 3 (target revision P 6->5, Q 4->5): E and R unchanged: True | U before {'P': '2.5', 'Q': '2.5'} after {'P': '1.5', 'Q': '3.5'} | enterprise T 10 | rejected: ['departmental targets must sum to the enterprise target', 'departmental targets must be positive']
+REGRESSION CASE Transfer: current E={'P': '0', 'Q': '0.9'} R={'P': '1', 'Q': '0'} failed=[] | first version E={'P': '0.9', 'Q': '0'} R={'P': '1', 'Q': '0'} failed=['C3 E and T change only through confirmation, class change or target revision']
+REGRESSION CASE Add: current E={'P': '0.6', 'Q': '0'} R={'P': '0.6', 'Q': '0.4'} failed=[] | first version E={'P': '0.6', 'Q': '0.4'} R={'P': '0.6', 'Q': '0.4'} failed=['C3 E and T change only through confirmation, class change or target revision']
 FIRST VERSION 'transfer_closed': failing runs 371/2000
 FIRST VERSION 'add_closed': failing runs 534/2000
 SYNTHETIC VERIFICATION: 2000 runs x 40 proposed events = 80000; applied 39570, rejected 22614, skipped 17816; no check failed

@@ -13,7 +13,8 @@ It does so while initiatives are added, cancelled, transferred between departmen
 
 | Path | What it is |
 |---|---|
-| `reconcile_engine.py` | Executable specification of the eight update rules. It runs the illustrative case (mid-year state, naive register, year-end trace), three deterministic cases, and the synthetic verification with seeded faults. Standard library only. |
+| `reconcile_engine.py` | Executable specification of the eight update rules. It runs the illustrative case (mid-year state, naive register, year-end trace), three deterministic cases, two regression cases, and the synthetic verification with seeded faults. Standard library only. |
+| `test_regressions.py` | Regression tests for the two defects found in the first implementations of Transfer and Add. Expected values are set by hand; each test also runs the first version and requires the checks to catch it. |
 | `results/reconcile_engine_output.txt` | Output of the run reported in the paper (fixed seeds). |
 | `template/` | Blank register: `targets.csv`, `claim_lines.csv` and `cost_lines.csv`, plus the same as one Excel workbook with a "How to use" sheet. |
 | `example/` | The paper's hypothetical case at mid-year, filled into the template. |
@@ -23,7 +24,8 @@ It does so while initiatives are added, cancelled, transferred between departmen
 
 ```
 python check_register.py example            # prints E 2.2, R 2.8, U 5.0, coverage 50%, attainment 22% for the hypothetical case
-python reconcile_engine.py                  # full run, about 20 minutes; Part B and Part D take a few seconds
+python test_regressions.py                  # the two regression cases, in a second or two
+python reconcile_engine.py                  # full run, about 20 minutes; Parts B, D and E take a few seconds
 ```
 
 Python 3.8 or later. No third-party packages.
@@ -53,7 +55,11 @@ Python 3.8 or later. No third-party packages.
 
 ## What the verification shows, and what it does not
 
-The script checks that the rules keep the record internally consistent on random event sequences. It also checks that six kinds of seeded fault are caught in every run in which they are active.
+The script checks that the rules keep the record internally consistent on random event sequences. It also checks that six kinds of seeded fault are caught in every run in which they are active. `results/reconcile_engine_output.txt` gives, for each fault, the number of runs in which it acted and was caught (987 to 1,983 of 2,000) and the checks that caught it.
+
+How the checks work:
+- **State checks** (keys at most 1, cost keys summing to 1, a single confirmation per sub-period, E and T changing only through confirmation, class change or target revision, conservation under transfer) compare the record before and after each event. They do not call the update rules.
+- **The totals check** recomputes each department's eligible E and R with separate code. It reads the same record that the rules write, so a rule that wrote wrong but internally consistent values would pass it. The regression cases (Part E, `test_regressions.py`) and the deterministic cases (Part D) compare against values set by hand.
 
 It cannot detect one outcome entered under two different names: matching outcomes is an input to the method. The results say nothing about how often such errors occur in practice.
 
